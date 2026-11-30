@@ -40,7 +40,7 @@ class _ProgramEditorScreenState extends ConsumerState<ProgramEditorScreen> {
 
   Future<void> _editExercise(int dayIdx, int exIdx) async {
     final x = _days[dayIdx].exercises[exIdx];
-    final r = await showModalBottomSheet<PlannedExercise>(
+    final r = await showGymSheet<PlannedExercise>(
       context: context,
       isScrollControlled: true,
       backgroundColor: GymColors.surface,
@@ -72,7 +72,7 @@ class _ProgramEditorScreenState extends ConsumerState<ProgramEditorScreen> {
 
   Future<void> _renameDay(int i) async {
     final c = TextEditingController(text: _days[i].name);
-    final r = await showDialog<String>(
+    final r = await showGymDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('운동일 이름'),
@@ -88,7 +88,7 @@ class _ProgramEditorScreenState extends ConsumerState<ProgramEditorScreen> {
 
   Future<void> _rename() async {
     final c = TextEditingController(text: _name);
-    final r = await showDialog<String>(
+    final r = await showGymDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('프로그램 이름'),

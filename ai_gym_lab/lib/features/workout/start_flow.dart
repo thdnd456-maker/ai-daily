@@ -24,7 +24,7 @@ Future<void> startWorkoutFlow(BuildContext context, WidgetRef ref, {int? dayInde
   if (program == null || program.days.isEmpty || !context.mounted) return;
   final idx = dayIndex ?? await repo.nextDayIndex(program);
   if (!context.mounted) return;
-  final res = await showModalBottomSheet<(RecoveryResult, int)?>(
+  final res = await showGymSheet<(RecoveryResult, int)?>(
     context: context,
     isScrollControlled: true,
     backgroundColor: GymColors.surface,

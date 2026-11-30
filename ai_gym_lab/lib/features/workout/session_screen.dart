@@ -73,7 +73,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     ref.refreshData();
     final done = (await repo.getSession(s.row.id))!;
     if (!mounted) return;
-    await showDialog(
+    await showGymDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('수고했어요! 💪'),
@@ -214,7 +214,7 @@ class _RestBanner extends ConsumerWidget {
                       label: const Text('직접 설정'),
                       onPressed: () async {
                         final c = TextEditingController();
-                        final v = await showDialog<int>(
+                        final v = await showGymDialog<int>(
                           context: context,
                           builder: (ctx) => AlertDialog(
                             title: const Text('휴식 시간(초)'),
@@ -427,7 +427,7 @@ class _ExerciseCard extends ConsumerWidget {
   }
 
   void _showWhy(BuildContext context, ProgressionRecommendation rec, Exercise e) {
-    showModalBottomSheet(
+    showGymSheet(
       context: context,
       backgroundColor: GymColors.surface,
       builder: (_) => Padding(
@@ -554,7 +554,14 @@ class _SetRow extends ConsumerWidget {
                       });
                       if (!done) await ref.read(restTimerProvider.notifier).start(restSec);
                     },
-              icon: Icon(done ? Icons.check_rounded : Icons.check_rounded, size: 28),
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 450),
+                transitionBuilder: (child, anim) => ScaleTransition(
+                  scale: CurvedAnimation(parent: anim, curve: Curves.elasticOut),
+                  child: child,
+                ),
+                child: Icon(done ? Icons.check_circle_rounded : Icons.check_rounded, key: ValueKey(done), size: 28),
+              ),
               tooltip: done ? '완료 취소' : '세트 완료',
             ),
           ),

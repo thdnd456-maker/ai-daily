@@ -99,7 +99,7 @@ class _MealLogViewState extends ConsumerState<MealLogView> {
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-      children: [
+      children: staggered([
         Row(
           children: [
             IconButton(onPressed: () => _shift(-1), icon: const Icon(Icons.chevron_left), tooltip: '전날'),
@@ -118,7 +118,7 @@ class _MealLogViewState extends ConsumerState<MealLogView> {
           _MealCard(day: _day, slot: slot, meta: meta, plan: plan, target: target, items: today.where((m) => m.meal == slot).toList()),
         const SizedBox(height: 16),
         _WeekCard(day: _day, week: week, plan: plan),
-      ],
+      ]),
     );
   }
 }
@@ -464,7 +464,7 @@ Future<void> showAddFoodSheet(
   required String slot,
   required String label,
   (double, double, double)? need,
-}) => showModalBottomSheet<void>(
+}) => showGymSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
@@ -495,7 +495,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet> {
   }
 
   Future<void> _pickFood(FoodItem food) async {
-    final times = await showDialog<double>(
+    final times = await showGymDialog<double>(
       context: context,
       builder: (_) => _AmountDialog(food: food),
     );
@@ -530,7 +530,7 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet> {
                   ),
                   TextButton.icon(
                     onPressed: () async {
-                      final r = await showDialog<_Custom>(context: context, builder: (_) => const _CustomDialog());
+                      final r = await showGymDialog<_Custom>(context: context, builder: (_) => const _CustomDialog());
                       if (r != null) await _save(name: r.name, amount: '직접 입력', kcal: r.kcal, p: r.p, c: r.c, f: r.f);
                     },
                     icon: const Icon(Icons.edit_outlined, size: 18),
@@ -542,7 +542,8 @@ class _AddFoodSheetState extends ConsumerState<_AddFoodSheet> {
             if (widget.need case final n?)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Wrap(crossAxisAlignment: WrapCrossAlignment.center,
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text('이 끼니에 더 필요한 양  ', style: TextStyle(fontSize: 12, color: GymColors.textDim)),
                     _MacroText(n.$1 < 0 ? 0 : n.$1, n.$2 < 0 ? 0 : n.$2, n.$3 < 0 ? 0 : n.$3),
@@ -838,7 +839,7 @@ Future<void> _addFood(WidgetRef ref, {required DateTime day, required String slo
 
 // ───────────────────────── 메뉴 바꾸기 ─────────────────────────
 
-Future<void> showSwapSheet(BuildContext context, WidgetRef ref, MealLog m, {required String label}) => showModalBottomSheet<void>(
+Future<void> showSwapSheet(BuildContext context, WidgetRef ref, MealLog m, {required String label}) => showGymSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,

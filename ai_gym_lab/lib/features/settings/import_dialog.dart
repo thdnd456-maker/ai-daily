@@ -4,16 +4,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/widgets.dart';
+
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 
 /// 「데이터 내보내기」로 클립보드에 복사된 기록을 불러옵니다.
 /// 앱을 지우고 다시 설치했거나 다른 폰으로 옮길 때 사용합니다.
 Future<void> showImportDialog(BuildContext context, WidgetRef ref) async {
-  final done = await showDialog<String>(context: context, builder: (_) => const _ImportDialog());
+  final done = await showGymDialog<String>(context: context, builder: (_) => const _ImportDialog());
   if (done == null || !context.mounted) return;
   ref.refreshData();
-  await showDialog<void>(
+  await showGymDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: const Text('불러오기 완료'),

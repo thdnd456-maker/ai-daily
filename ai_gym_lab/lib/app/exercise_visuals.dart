@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'widgets.dart';
+
 import '../domain/catalog/exercise_photos.dart';
 import '../domain/models.dart';
 import 'theme.dart';
@@ -183,7 +185,7 @@ class ExerciseTile extends StatelessWidget {
 
 /// 크게 보기 (탭하면 전체 화면으로 동작 사진)
 void showExercisePhotoViewer(BuildContext context, Exercise e) {
-  showDialog(
+  showGymDialog(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: GymColors.surface,

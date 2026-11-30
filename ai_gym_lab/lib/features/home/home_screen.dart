@@ -58,7 +58,7 @@ class HomeScreen extends ConsumerWidget {
               onRefresh: () async => ref.refreshData(),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
+                children: staggered([
                   // 헤더
                   Row(
                     children: [
@@ -137,7 +137,7 @@ class HomeScreen extends ConsumerWidget {
                   ],
                   if (s.consecutiveWarning != null) ...[const SizedBox(height: 12), _Notice(text: s.consecutiveWarning!)],
                   ProgramPanel(s: s),
-                ],
+                ]),
               ),
             );
           },

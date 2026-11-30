@@ -34,7 +34,7 @@ class SettingsScreen extends ConsumerWidget {
     await f.writeAsString(json);
     await Clipboard.setData(ClipboardData(text: json));
     if (context.mounted) {
-      await showDialog(
+      await showGymDialog(
         context: context,
         builder: (ctx) => AlertDialog(
           title: const Text('내보내기 완료'),

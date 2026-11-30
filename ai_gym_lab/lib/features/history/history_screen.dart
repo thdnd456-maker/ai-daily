@@ -169,7 +169,7 @@ class BodyMeasurementsView extends ConsumerWidget {
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final w = TextEditingController(), f = TextEditingController(), m = TextEditingController(), wa = TextEditingController(), n = TextEditingController();
     var date = DateTime.now();
-    final ok = await showModalBottomSheet<bool>(
+    final ok = await showGymSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: GymColors.surface,

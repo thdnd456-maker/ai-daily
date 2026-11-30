@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/widgets.dart';
+
 import '../../app/exercise_visuals.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -10,7 +12,7 @@ import 'exercise_library_screen.dart';
 
 /// 운동 대체 선택: 선택한 운동 id 반환
 Future<String?> showSubstitutionSheet(BuildContext context, WidgetRef ref, Exercise current, {JointArea? painArea}) {
-  return showModalBottomSheet<String>(
+  return showGymSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: GymColors.surface,

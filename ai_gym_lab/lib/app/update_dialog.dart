@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'widgets.dart';
+
 import 'providers.dart';
 import 'research_sync.dart';
 
@@ -50,7 +52,7 @@ Future<void> manualCheckForUpdate(BuildContext context) async {
 
 Future<void> _offer(BuildContext context, UpdateInfo info) async {
   final mb = info.size > 0 ? ' (${(info.size / 1024 / 1024).toStringAsFixed(0)}MB)' : '';
-  final go = await showDialog<bool>(
+  final go = await showGymDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text('새 버전이 나왔어요 (${info.version})'),
@@ -91,7 +93,7 @@ Future<void> _offer(BuildContext context, UpdateInfo info) async {
 }
 
 Future<T> _withSpinner<T>(BuildContext context, String text, Future<T> job) async {
-  showDialog<void>(
+  showGymDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => AlertDialog(
@@ -112,7 +114,7 @@ Future<T> _withSpinner<T>(BuildContext context, String text, Future<T> job) asyn
 }
 
 Future<T> _withProgress<T>(BuildContext context, ValueNotifier<double> progress, Future<T> job) async {
-  showDialog<void>(
+  showGymDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => AlertDialog(
@@ -137,7 +139,7 @@ Future<T> _withProgress<T>(BuildContext context, ValueNotifier<double> progress,
   }
 }
 
-Future<void> _message(BuildContext context, String title, String body) => showDialog<void>(
+Future<void> _message(BuildContext context, String title, String body) => showGymDialog<void>(
   context: context,
   builder: (ctx) => AlertDialog(
     title: Text(title),

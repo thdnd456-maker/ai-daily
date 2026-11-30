@@ -13,14 +13,17 @@ class SectionCard extends StatelessWidget {
   const SectionCard({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.onTap, this.color});
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: color,
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(padding: padding, child: child),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final card = Card(
+      color: color,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+    return onTap == null ? card : PressScale(child: card);
+  }
 }
 
 class SectionTitle extends StatelessWidget {
@@ -129,7 +132,7 @@ class NumberStepper extends StatelessWidget {
   Future<void> _edit(BuildContext context) async {
     // 작은 정수 범위(RIR 등)는 키보드 없이 한 번에 고르는 빠른 선택
     if (decimals == 0 && max - min <= 10) {
-      final r = await showModalBottomSheet<double>(
+      final r = await showGymSheet<double>(
         context: context,
         backgroundColor: GymColors.surface,
         builder: (ctx) => SafeArea(
@@ -171,7 +174,7 @@ class NumberStepper extends StatelessWidget {
       return;
     }
     final c = TextEditingController(text: value == null ? '' : _fmt(value!));
-    final r = await showDialog<double>(
+    final r = await showGymDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(label),
@@ -318,25 +321,152 @@ class Pill extends StatelessWidget {
   );
 }
 
-void showSnack(BuildContext context, String msg) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(msg)));
+/// 토스트: 아래에 떠오르는 둥근 알림 (✓ 아이콘)
+void showSnack(BuildContext context, String msg, {IconData icon = Icons.check_circle_rounded, Color iconColor = GymColors.accent}) {
+  final warnLike = msg.contains('입력하세요') || msg.contains('실패') || msg.contains('없') || msg.contains('오류');
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        duration: const Duration(milliseconds: 2400),
+        content: Row(
+          children: [
+            Icon(
+              warnLike && icon == Icons.check_circle_rounded ? Icons.info_rounded : icon,
+              color: warnLike && icon == Icons.check_circle_rounded ? GymColors.warn : iconColor,
+              size: 22,
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: Text(msg)),
+          ],
+        ),
+      ),
+    );
+}
+
+/// 아래에서 올라오는 창 (부드럽게 감속하며 올라옴)
+Future<T?> showGymSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = false,
+  bool? showDragHandle,
+  Color? backgroundColor,
+}) {
+  HapticFeedback.selectionClick();
+  return showModalBottomSheet<T>(
+    context: context,
+    builder: builder,
+    isScrollControlled: isScrollControlled,
+    showDragHandle: showDragHandle ?? true,
+    backgroundColor: backgroundColor,
+    sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 420), reverseDuration: Duration(milliseconds: 240)),
+  );
+}
+
+/// 가운데 뜨는 창: 살짝 작게 시작해 통통 튀듯 커지며 나타남
+Future<T?> showGymDialog<T>({required BuildContext context, required WidgetBuilder builder, bool barrierDismissible = true}) {
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: '닫기',
+    barrierColor: const Color(0x99000000),
+    transitionDuration: const Duration(milliseconds: 320),
+    pageBuilder: (ctx, _, _) => SafeArea(child: Builder(builder: builder)),
+    transitionBuilder: (ctx, a, _, child) {
+      final curved = CurvedAnimation(parent: a, curve: Curves.easeOutBack, reverseCurve: Curves.easeInCubic);
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
+        child: ScaleTransition(scale: Tween(begin: 0.86, end: 1.0).animate(curved), child: child),
+      );
+    },
+  );
+}
 
 Future<bool> confirm(BuildContext context, String title, String message, {String ok = '확인', bool danger = false}) async {
-  final r = await showDialog<bool>(
+  final r = await showGymDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('취소')),
-        FilledButton(
-          style: danger ? FilledButton.styleFrom(backgroundColor: GymColors.danger, foregroundColor: Colors.white) : null,
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(ok),
+    builder: (ctx) => Dialog(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 26, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, height: 1.3)),
+            const SizedBox(height: 8),
+            Text(message, style: const TextStyle(fontSize: 15, color: GymColors.textDim, height: 1.5)),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: GymColors.surface2, foregroundColor: GymColors.text),
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('취소'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    style: danger ? FilledButton.styleFrom(backgroundColor: GymColors.danger, foregroundColor: Colors.white) : null,
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(ok),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     ),
   );
   return r ?? false;
+}
+
+/// 목록 항목이 위에서부터 차례로 스르륵 떠오르며 나타남
+List<Widget> staggered(List<Widget> children) => [for (var i = 0; i < children.length; i++) FadeSlideIn(index: i, child: children[i])];
+
+class FadeSlideIn extends StatelessWidget {
+  final int index;
+  final Widget child;
+  const FadeSlideIn({super.key, required this.index, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    final delay = 55 * index.clamp(0, 7);
+    final total = 420 + delay;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: total),
+      curve: Interval(delay / total, 1, curve: Curves.easeOutCubic),
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(offset: Offset(0, 22 * (1 - t)), child: child),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// 누르면 살짝 눌렸다가 튕겨 나오는 효과
+class PressScale extends StatefulWidget {
+  final Widget child;
+  const PressScale({super.key, required this.child});
+  @override
+  State<PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<PressScale> {
+  bool _down = false;
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => setState(() => _down = true),
+    onPointerUp: (_) => setState(() => _down = false),
+    onPointerCancel: (_) => setState(() => _down = false),
+    child: AnimatedScale(
+      scale: _down ? 0.96 : 1,
+      duration: Duration(milliseconds: _down ? 90 : 260),
+      curve: _down ? Curves.easeOut : Curves.easeOutBack,
+      child: widget.child,
+    ),
+  );
 }

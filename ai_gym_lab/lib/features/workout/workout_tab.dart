@@ -73,7 +73,7 @@ class ProgramPanel extends ConsumerWidget {
                     btn(
                       Icons.info_outline,
                       '구성 이유',
-                      () => showModalBottomSheet(
+                      () => showGymSheet(
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: GymColors.surface,
@@ -117,7 +117,7 @@ abstract final class WorkoutDays {
   static void dayDetail(BuildContext context, WidgetRef ref, ProgramView p, int i) {
     final repo = ref.read(repositoryProvider);
     final d = p.days[i];
-    showModalBottomSheet(
+    showGymSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: GymColors.surface,

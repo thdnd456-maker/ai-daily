@@ -62,7 +62,7 @@ ThemeData buildTheme() {
         foregroundColor: Colors.black,
         minimumSize: const Size(64, 52),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -91,9 +91,44 @@ ThemeData buildTheme() {
     listTileTheme: const ListTileThemeData(iconColor: GymColors.textDim),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: GymColors.surface,
+      surfaceTintColor: Colors.transparent,
       showDragHandle: true,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      dragHandleColor: Color(0xFF4A505A),
+      dragHandleSize: Size(40, 5),
+      modalBarrierColor: Color(0x99000000),
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: const Color(0xF2343A44),
+      elevation: 8,
+      insetPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      contentTextStyle: const TextStyle(color: GymColors.text, fontSize: 14.5, fontWeight: FontWeight.w600),
+      actionTextColor: GymColors.accent,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: GymColors.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      titleTextStyle: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: GymColors.text, height: 1.3),
+      contentTextStyle: const TextStyle(fontSize: 15, color: GymColors.textDim, height: 1.5),
+      actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: GymColors.textDim,
+        minimumSize: const Size(48, 44),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    ),
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder(), TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder()},
+    ),
   );
 }
