@@ -211,11 +211,24 @@ class ProgramGenerator {
     var adjusted = _adjustVolume(planned, target);
 
     // 6) 시간 제약
-    final (fitted, trimmed) = _fitTime(adjusted, p.sessionMinutes);
+    final (fitted, trimmed) = _fitTime(adjusted, p.sessionMinutes - tendonReserveMinutes); // 힘줄 버티기 몫 6분은 비워 둠
     adjusted = fitted;
     if (trimmed) {
       rationale.add(Rationale('1회 운동 시간(${p.sessionMinutes}분)에 맞추기 위해 일부 세트/운동을 줄였습니다. 이 경우 일부 근육의 주간 세트가 목표보다 적을 수 있습니다.', EvidenceKind.appDefault));
     }
+
+    // 7) 힘줄 강화 버티기: 날마다 마지막에 20~30초 × 3세트 (5분 안팎)
+    adjusted = [
+      for (final d in adjusted)
+        if (tendonHoldFor(d.name, equipment, p.experience) case final h?) d.copyWith(exercises: [...d.exercises, h]) else d,
+    ];
+    rationale.add(
+      const Rationale(
+        '날마다 마지막에 힘줄 강화 버티기(20~30초 × 3세트)를 넣었습니다. 최대 힘의 70% 이상으로 버티면 힘줄이 단단해져 근육 힘이 뼈로 잘 전달되고, 20초씩 버티는 방식이 짧게 힘주는 것보다 힘줄 강성을 더 올렸습니다. 힘줄 반응은 10분 안에 최대가 되므로 짧게 합니다.',
+        EvidenceKind.research,
+        ['bohm_2015_tendon', 'kubo_2001_isometric', 'arampatzis_2007_tendon', 'baar_2017_tendon'],
+      ),
+    );
 
     rationale.add(
       const Rationale('대부분의 세트는 실패 지점 전(RIR 1~3)에서 마칩니다. 실패까지 하는 것과 실패 전 종료의 근비대 차이는 크지 않은 것으로 보고되었습니다.', EvidenceKind.research, [
@@ -228,6 +241,27 @@ class ProgramGenerator {
 
     return ProgramPlan(name: '${split.ko} · 주 $days일', split: split, days: adjusted, rationale: rationale);
   }
+
+  /// 그날에 맞는 힘줄 강화 버티기 (하체 날: 월싯·카프 버티기, 그 밖: 철봉 매달리기). 맞는 게 없으면 null.
+  static PlannedExercise? tendonHoldFor(String dayName, Set<Equipment> equipment, Experience exp) {
+    final lower = dayName.contains('하체') || dayName.contains('다리');
+    final id = lower
+        ? (dayName.trim().endsWith('B') ? 'calf_raise_hold' : 'wall_sit')
+        : (equipment.contains(Equipment.pullupBar) ? 'dead_hang' : (dayName.contains('전신') ? 'wall_sit' : null));
+    if (id == null) return null;
+    return PlannedExercise(
+      exerciseId: id,
+      sets: exp.isNovice ? 2 : 3,
+      repMin: 20,
+      repMax: 30,
+      targetRir: 2,
+      restSec: 60,
+      notes: '힘줄 강화: 최대 힘의 70% 이상이 들게 20~30초 버티기',
+    );
+  }
+
+  static const Set<String> tendonHolds = tendonHoldIds;
+  static const tendonReserveMinutes = 6;
 
   (SplitType, List<_DayTemplate>) _templatesFor(int days, UserProfile p) {
     switch (days) {

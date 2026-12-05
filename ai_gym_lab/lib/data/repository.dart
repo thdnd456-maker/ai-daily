@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import '../domain/catalog/exercise_catalog.dart';
 import '../domain/catalog/nutrition_catalog.dart';
 import '../domain/catalog/research.dart';
+import '../domain/engines/program_generator.dart';
 import '../domain/engines/progression_engine.dart';
 import '../domain/engines/recovery_engine.dart';
 import '../domain/engines/schedule_engine.dart';
@@ -98,6 +99,44 @@ class GymRepository {
       await setSetting('seed.version', '$seedVersion');
     }
     _exercises = await _loadExercises();
+    if (await getSetting('tendon.v1') == null) {
+      await addTendonHoldsToActiveProgram();
+      await setSetting('tendon.v1', '1');
+    }
+  }
+
+  /// 지금 쓰는 프로그램의 날마다 마지막에 힘줄 강화 버티기를 넣습니다 (이미 있으면 그대로). 넣은 날 수를 돌려줍니다.
+  Future<int> addTendonHoldsToActiveProgram() async {
+    final program = await getActiveProgram();
+    if (program == null) return 0;
+    final profile = await getProfile();
+    final equipment = profile == null ? Equipment.values.toSet() : (profile.equipment.isEmpty ? profile.environment.defaultEquipment : profile.equipment);
+    final exp = profile?.experience ?? Experience.y1to3;
+    var added = 0;
+    await db.transaction(() async {
+      for (final d in program.days) {
+        if (d.exercises.any((x) => ProgramGenerator.tendonHolds.contains(x.exerciseId))) continue;
+        final h = ProgramGenerator.tendonHoldFor(d.row.name, equipment, exp);
+        if (h == null) continue;
+        await db
+            .into(db.workoutExercises)
+            .insert(
+              WorkoutExercisesCompanion.insert(
+                dayId: d.row.id,
+                exerciseId: h.exerciseId,
+                orderIndex: d.exercises.length,
+                sets: h.sets,
+                repMin: h.repMin,
+                repMax: h.repMax,
+                targetRir: h.targetRir,
+                restSec: h.restSec,
+                notes: Value(h.notes),
+              ),
+            );
+        added++;
+      }
+    });
+    return added;
   }
 
   Future<void> _ensureUser() async {

@@ -70,9 +70,13 @@ class VolumeEngine {
   /// 프로그램 계획의 주간 직접 세트(목표치)
   Map<Muscle, MuscleVolume> plannedVolume(List<PlannedDay> days) => compute([
     for (final d in days)
-      for (final x in d.exercises) (x.exerciseId, x.sets),
+      for (final x in d.exercises)
+        if (!tendonHoldIds.contains(x.exerciseId)) (x.exerciseId, x.sets), // 힘줄 버티기는 근비대 세트로 세지 않음
   ]);
 }
+
+/// 힘줄 강화 버티기 운동 (근육 운동량 계산에서 뺌)
+const tendonHoldIds = {'dead_hang', 'wall_sit', 'calf_raise_hold'};
 
 enum VolumeStatus { none, below, within, above }
 
