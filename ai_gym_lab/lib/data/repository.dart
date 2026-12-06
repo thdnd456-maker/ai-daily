@@ -15,7 +15,7 @@ import '../domain/models.dart';
 import 'db/database.dart';
 
 const int localUserId = 1;
-const int seedVersion = 2; // 2: 식단 논문도 연구 근거 라이브러리에 넣음
+const int seedVersion = 3; // 3: 피지컬에셋 영상 반영 운동·논문 추가
 
 class ProgramView {
   final WorkoutProgram row;

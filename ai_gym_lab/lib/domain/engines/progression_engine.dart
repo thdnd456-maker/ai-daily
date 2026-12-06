@@ -13,6 +13,7 @@
 //     - 범위 미달 1회 → 피로·난이도 확인(유지), 2회 연속/큰 폭 → 감량
 //  7. 오늘 회복 상태가 낮으면 증가를 보류
 // 수치(14/28일, 10/20% 감량, 2회 연속 등)는 연구로 확정된 값이 아닌 앱 기본값입니다.
+import '../catalog/exercise_catalog.dart';
 import '../models.dart';
 
 enum ProgressionAction { establishBaseline, increaseWeight, maintain, increaseReps, adjustSets, decreaseWeight, recover }
@@ -219,6 +220,26 @@ class ProgressionEngine {
       );
     }
 
+    // 맨몸 운동이 15회 이상 쉽게 되면 근육보다 숨이 먼저 차는 구간 → 더 어려운 변형을 권함
+    // (Lasevicius 2018: 너무 가벼운 부하는 실패까지 해도 덜 자람 / Ebben 2011: 자세로 부하 조절)
+    if (!exercise.timed && exercise.bodyweight && lastW == 0 && work.length >= targetSets && work.every((s) => s.reps >= 15) && belowMin == 0) {
+      final next = harderVariantOf[exercise.id];
+      final nextName = next == null ? null : exerciseById[next]?.nameKo;
+      return ProgressionRecommendation(
+        action: ProgressionAction.increaseReps,
+        weight: lastW,
+        previousWeight: lastW,
+        sets: targetSets,
+        targetReps: [for (final r in lastReps) r.clamp(repMin, 15 > repMax ? 15 : repMax)],
+        confidence: conf,
+        reasons: [
+          ...reasons,
+          '맨몸으로 15회 이상 거뜬합니다 → 횟수를 더 늘리기보다 강도를 올릴 때입니다.',
+          nextName != null ? '다음 단계: 「$nextName」로 바꿔 6~15회 구간에서 하거나, 백팩·중량 조끼로 무게를 더하세요.' : '더 어려운 자세(발 올리기·한쪽씩)나 백팩·중량 조끼로 무게를 더해 6~15회 구간으로 맞추세요.',
+        ],
+        referenceIds: ['lasevicius_2018_load', 'ebben_2011_pushup'],
+      );
+    }
     // 5. 세트 미완료
     if (work.length < targetSets && belowMin == 0) {
       return ProgressionRecommendation(
@@ -357,3 +378,17 @@ class ProgressionEngine {
     return total(hist[0]) <= total(hist[2]);
   }
 }
+
+/// 맨몸 운동이 쉬워졌을 때 넘어갈 다음 단계 (피지컬에셋 홈트 영상 · Ebben 2011)
+const Map<String, String> harderVariantOf = {
+  'incline_push_up': 'push_up',
+  'push_up': 'decline_push_up',
+  'decline_push_up': 'diamond_push_up',
+  'negative_pull_up': 'pull_up',
+  'band_assisted_pull_up': 'pull_up',
+  'inverted_row': 'pull_up',
+  'bodyweight_squat': 'bulgarian_split_squat',
+  'bodyweight_lunge': 'bulgarian_split_squat',
+  'glute_bridge': 'single_leg_hip_thrust',
+  'bench_dip': 'chest_dip',
+};
